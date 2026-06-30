@@ -21,16 +21,23 @@ export default function WeightChart({ weights }: { weights: WeightEntry[] }) {
     <div className="h-44 w-full" dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-          <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} tickLine={false} axisLine={false} />
-          <YAxis domain={[min, max]} tick={{ fill: '#94a3b8', fontSize: 11 }} tickLine={false} axisLine={false} width={36} />
+          <defs>
+            <linearGradient id="weightGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#ffc24d" />
+              <stop offset="100%" stopColor="#ff5a8a" />
+            </linearGradient>
+          </defs>
+          <XAxis dataKey="label" tick={{ fill: '#a594ad', fontSize: 11 }} tickLine={false} axisLine={false} />
+          <YAxis domain={[min, max]} tick={{ fill: '#a594ad', fontSize: 11 }} tickLine={false} axisLine={false} width={36} />
           <Tooltip
-            contentStyle={{ background: '#1e293b', border: 'none', borderRadius: 12, color: '#f1f5f9' }}
-            labelStyle={{ color: '#94a3b8' }}
+            contentStyle={{ background: '#241528', border: '1px solid rgba(255,255,255,.08)', borderRadius: 12, color: '#f7eef4' }}
+            labelStyle={{ color: '#a594ad' }}
             formatter={(v: number) => [`${v} ק"ג`, '']}
           />
-          <Line type="monotone" dataKey="kg" stroke="#22c55e" strokeWidth={3} dot={{ r: 3, fill: '#22c55e' }} activeDot={{ r: 5 }} />
+          <Line type="monotone" dataKey="kg" stroke="url(#weightGrad)" strokeWidth={3} dot={{ r: 3, fill: '#ff7a3d' }} activeDot={{ r: 5, fill: '#ff5a8a' }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
   )
 }
+

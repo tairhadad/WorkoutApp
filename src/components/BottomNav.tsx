@@ -9,7 +9,7 @@ const tabs = [
 
 export default function BottomNav() {
   return (
-    <nav className="safe-bottom border-t border-ink-700 bg-ink-900/95 backdrop-blur">
+    <nav className="safe-bottom border-t border-white/5 bg-ink-900/90 backdrop-blur-xl">
       <div className="flex items-stretch justify-around">
         {tabs.map((t) => (
           <NavLink
@@ -17,16 +17,27 @@ export default function BottomNav() {
             to={t.to}
             end={t.to === '/'}
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs transition ${
-                isActive ? 'text-brand' : 'text-slate-400'
+              `relative flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-semibold transition ${
+                isActive ? 'text-flame-pink' : 'text-slate-500'
               }`
             }
           >
-            <span className="text-xl leading-none">{t.icon}</span>
-            <span>{t.label}</span>
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <span
+                    className="absolute top-0 h-0.5 w-9 rounded-full"
+                    style={{ background: 'linear-gradient(90deg, #ffc24d, #ff5a8a)' }}
+                  />
+                )}
+                <span className="text-xl leading-none">{t.icon}</span>
+                <span>{t.label}</span>
+              </>
+            )}
           </NavLink>
         ))}
       </div>
     </nav>
   )
 }
+

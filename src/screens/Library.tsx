@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { EXERCISES } from '@/data/exercises'
 import type { Exercise, ExerciseCategory } from '@/types'
 
+const FLAME = 'linear-gradient(135deg, #ffc24d, #ff5a8a)'
+
 const CATEGORIES: { id: ExerciseCategory | 'all'; label: string }[] = [
   { id: 'all', label: 'הכל' },
   { id: 'core', label: 'בטן' },
@@ -14,32 +16,32 @@ const CATEGORIES: { id: ExerciseCategory | 'all'; label: string }[] = [
 
 function ExerciseCard({ ex }: { ex: Exercise }) {
   const [open, setOpen] = useState(false)
-  const target =
-    ex.type === 'reps' ? `${ex.defaultReps} חזרות` : `${ex.defaultDuration} שניות`
+  const target = ex.type === 'reps' ? `${ex.defaultReps} חזרות` : `${ex.defaultDuration} שניות`
   return (
-    <div className="card">
-      <button className="flex w-full items-center justify-between" onClick={() => setOpen((o) => !o)}>
-        <div className="text-right">
-          <p className="font-bold">{ex.name.he}</p>
-          <p className="text-xs text-slate-400">
-            {ex.muscleGroups.join(' · ')} · {target}
-          </p>
+    <div className="card !p-4">
+      <button className="flex w-full items-center justify-between gap-3" onClick={() => setOpen((o) => !o)}>
+        <div className="min-w-0 text-right">
+          <p className="truncate font-bold">{ex.name.he}</p>
+          <p className="truncate text-xs text-slate-400">{ex.muscleGroups.join(' · ')}</p>
         </div>
-        <span className="text-slate-500">{open ? '▲' : '▼'}</span>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="rounded-full bg-plum-700 px-2.5 py-1 text-xs font-bold text-brand-light">{target}</span>
+          <span className={`text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
+        </div>
       </button>
       {open && (
-        <div className="mt-4 space-y-3 border-t border-ink-700 pt-4 text-sm">
+        <div className="animate-float-in mt-4 space-y-4 border-t border-white/5 pt-4 text-sm">
           <div>
-            <p className="mb-1 font-bold text-brand">איך לבצע נכון</p>
-            <ul className="list-inside list-disc space-y-1 text-slate-300">
+            <p className="mb-1.5 font-extrabold text-brand-light">איך לבצע נכון</p>
+            <ul className="list-inside list-disc space-y-1 text-slate-300 marker:text-flame-gold">
               {ex.formTips.map((t, i) => (
                 <li key={i}>{t}</li>
               ))}
             </ul>
           </div>
           <div>
-            <p className="mb-1 font-bold text-amber-400">טעויות נפוצות</p>
-            <ul className="list-inside list-disc space-y-1 text-slate-300">
+            <p className="mb-1.5 font-extrabold text-amber-400">טעויות נפוצות</p>
+            <ul className="list-inside list-disc space-y-1 text-slate-300 marker:text-amber-400/60">
               {ex.commonMistakes.map((t, i) => (
                 <li key={i}>{t}</li>
               ))}
@@ -57,20 +59,29 @@ export default function Library() {
 
   return (
     <div className="safe-top px-5 pb-6">
-      <h1 className="py-4 text-2xl font-extrabold">ספריית תרגילים</h1>
-      <div className="mb-4 flex flex-wrap gap-2">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setCat(c.id)}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
-              cat === c.id ? 'bg-brand text-ink-900' : 'bg-ink-800 text-slate-300'
-            }`}
-          >
-            {c.label}
-          </button>
-        ))}
+      <div className="flex items-baseline justify-between py-5">
+        <h1 className="text-2xl font-black">ספריית תרגילים</h1>
+        <span className="text-sm text-slate-500">{list.length} תרגילים</span>
       </div>
+
+      <div className="mb-5 flex flex-wrap gap-2">
+        {CATEGORIES.map((c) => {
+          const active = cat === c.id
+          return (
+            <button
+              key={c.id}
+              onClick={() => setCat(c.id)}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-bold transition active:scale-95 ${
+                active ? 'text-[#2a0a1a]' : 'bg-ink-800 text-slate-300'
+              }`}
+              style={active ? { background: FLAME } : undefined}
+            >
+              {c.label}
+            </button>
+          )
+        })}
+      </div>
+
       <div className="space-y-3">
         {list.map((ex) => (
           <ExerciseCard key={ex.id} ex={ex} />
@@ -79,3 +90,4 @@ export default function Library() {
     </div>
   )
 }
+

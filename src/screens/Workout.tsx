@@ -167,8 +167,8 @@ export default function Workout() {
         </button>
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink-800">
           <div
-            className="h-full bg-brand transition-all"
-            style={{ width: `${(exNumber / totalExercises) * 100}%` }}
+            className="h-full transition-all"
+            style={{ width: `${(exNumber / totalExercises) * 100}%`, background: 'linear-gradient(90deg, #ffc24d, #ff5a8a)' }}
           />
         </div>
         <span className="text-sm text-slate-400">
@@ -285,3 +285,4 @@ export default function Workout() {
     </div>
   )
 }
+

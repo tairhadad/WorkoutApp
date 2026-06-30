@@ -5,21 +5,46 @@ import { useStore } from '@/store/useStore'
 import { getDayStatus } from '@/lib/progress'
 import type { WorkoutBlock } from '@/types'
 
-function BlockRow({ block }: { block: WorkoutBlock }) {
+const FLAME = 'linear-gradient(135deg, #ffc24d, #ff5a8a)'
+const WEEK_THEMES = ['יסודות', 'בנייה', 'אתגר', 'שיא']
+
+function BlockRow({ block, index }: { block: WorkoutBlock; index: number }) {
   const ex = EXERCISE_MAP[block.exerciseId]
   if (!ex) return null
-  const target =
-    ex.type === 'reps'
-      ? `${block.sets} × ${block.reps} חזרות`
-      : `${block.sets} × ${block.duration} שנ'`
+  const isReps = ex.type === 'reps'
+  const target = isReps ? `${block.sets} × ${block.reps}` : `${block.sets} × ${block.duration} שנ'`
   return (
-    <li className="flex items-center justify-between rounded-2xl bg-ink-800 px-4 py-3">
-      <div>
-        <p className="font-bold">{ex.name.he}</p>
-        <p className="text-xs text-slate-400">{ex.muscleGroups.join(' · ')}</p>
+    <li className="flex items-center gap-3 rounded-2xl border border-white/5 bg-ink-800 px-3.5 py-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-plum-700 text-sm font-black text-slate-300">
+        {index}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-bold">{ex.name.he}</p>
+        <p className="truncate text-xs text-slate-400">{ex.muscleGroups.join(' · ')}</p>
       </div>
-      <span className="text-sm font-semibold text-brand">{target}</span>
+      <div className="shrink-0 text-left">
+        <div className="text-sm font-extrabold text-brand-light">{target}</div>
+        <div className="text-[11px] text-slate-500">{isReps ? 'חזרות' : 'זמן'}</div>
+      </div>
     </li>
+  )
+}
+
+function Section({ label, blocks, startIndex }: { label: string; blocks: WorkoutBlock[]; startIndex: number }) {
+  if (!blocks.length) return null
+  return (
+    <section className="mb-6">
+      <div className="mb-2.5 flex items-center gap-2">
+        <span className="h-1.5 w-1.5 rounded-full bg-flame-gold" />
+        <h2 className="text-sm font-extrabold text-slate-300">{label}</h2>
+        <span className="text-xs text-slate-500">· {blocks.length}</span>
+      </div>
+      <ul className="space-y-2">
+        {blocks.map((b, i) => (
+          <BlockRow key={`${label}${i}`} block={b} index={startIndex + i + 1} />
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -37,60 +62,58 @@ export default function DayPreview() {
 
   const status = getDayStatus(dayNum, progress, settings)
   const locked = status === 'locked'
+  const completed = status === 'completed'
   const all = [...workout.warmup, ...workout.main, ...workout.cooldown]
+  const weekTheme = WEEK_THEMES[Math.ceil(dayNum / 7) - 1] ?? ''
+  const mainStart = workout.warmup.length
+  const cooldownStart = workout.warmup.length + workout.main.length
 
   return (
     <div className="safe-top px-5 pb-28">
       <header className="flex items-center gap-3 py-4">
-        <button className="btn-ghost h-10 w-10 !p-0" onClick={() => navigate(-1)} aria-label="חזרה">
+        <button
+          className="btn-ghost h-10 w-10 shrink-0 !p-0 text-lg"
+          onClick={() => navigate(-1)}
+          aria-label="חזרה"
+        >
           →
         </button>
-        <div>
-          <h1 className="text-xl font-extrabold">{workout.title}</h1>
-          <p className="text-sm text-slate-400">
-            ~{workout.estimatedMinutes} דק' · רמה {workout.difficultyLevel} · {all.length} תרגילים
+        <div
+          className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl text-[#2a0a1a] shadow-[0_10px_24px_-10px_rgba(255,90,138,.6)]"
+          style={{ background: FLAME }}
+        >
+          <span className="text-[10px] font-bold leading-none opacity-70">יום</span>
+          <span className="text-xl font-black leading-tight">{dayNum}</span>
+        </div>
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-black">{workout.title}</h1>
+          <p className="truncate text-sm text-slate-400">
+            {weekTheme && <span className="font-bold text-flame-gold">{weekTheme}</span>}
+            {weekTheme && ' · '}~{workout.estimatedMinutes} דק' · {all.length} תרגילים
           </p>
         </div>
       </header>
 
-      <section className="mb-5">
-        <h2 className="mb-2 text-sm font-bold text-slate-400">חימום</h2>
-        <ul className="space-y-2">
-          {workout.warmup.map((b, i) => (
-            <BlockRow key={`w${i}`} block={b} />
-          ))}
-        </ul>
-      </section>
-
-      <section className="mb-5">
-        <h2 className="mb-2 text-sm font-bold text-slate-400">אימון</h2>
-        <ul className="space-y-2">
-          {workout.main.map((b, i) => (
-            <BlockRow key={`m${i}`} block={b} />
-          ))}
-        </ul>
-      </section>
-
-      {workout.cooldown.length > 0 && (
-        <section className="mb-5">
-          <h2 className="mb-2 text-sm font-bold text-slate-400">שחרור</h2>
-          <ul className="space-y-2">
-            {workout.cooldown.map((b, i) => (
-              <BlockRow key={`c${i}`} block={b} />
-            ))}
-          </ul>
-        </section>
+      {completed && (
+        <div className="mb-5 flex items-center gap-2 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-sm font-semibold text-emerald-300">
+          <span>✓</span> השלמת את האימון הזה — כל הכבוד!
+        </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md p-4">
+      <Section label="חימום" blocks={workout.warmup} startIndex={0} />
+      <Section label="אימון" blocks={workout.main} startIndex={mainStart} />
+      <Section label="שחרור" blocks={workout.cooldown} startIndex={cooldownStart} />
+
+      <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md bg-gradient-to-t from-ink-900 via-ink-900/95 to-transparent p-4 pt-8">
         <button
           className="btn-primary w-full text-lg"
           disabled={locked}
           onClick={() => navigate(`/workout/${dayNum}`)}
         >
-          {status === 'completed' ? 'התאמן שוב' : locked ? '🔒 נעול' : 'התחל אימון'}
+          {completed ? 'התאמן שוב' : locked ? '🔒 נעול' : 'התחל אימון ←'}
         </button>
       </div>
     </div>
   )
 }
+

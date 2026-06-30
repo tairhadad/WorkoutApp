@@ -61,8 +61,8 @@ const PATTERNS: Record<string, Pattern> = {
 
 const FALLBACK: Pattern = { layout: 'march', anim: 'sway' }
 
-const C = '#22c55e' // ירוק ראשי
-const D = '#15803d' // ירוק כהה (גפה אחורית)
+const C = '#ff7a3d' // אש ראשי
+const D = '#c2456e' // ורוד-אש כהה (גפה אחורית)
 
 // דמות עמידה מלאה עם רגליים דו-מקטעיות (ירך+שוק) וברכיים
 function StandFigure() {
@@ -187,7 +187,7 @@ export default function ExerciseAnimation({ exerciseId }: { exerciseId: string }
   return (
     <svg viewBox="0 0 200 200" className="exfig h-full w-full" data-anim={pattern.anim}>
       <style>{CSS}</style>
-      <line x1="18" y1={groundY} x2="182" y2={groundY} stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+      <line x1="18" y1={groundY} x2="182" y2={groundY} stroke="#3a2240" strokeWidth="3" strokeLinecap="round" />
       <g className="fig" strokeLinecap="round" fill="none">
         {figure}
       </g>
@@ -196,7 +196,7 @@ export default function ExerciseAnimation({ exerciseId }: { exerciseId: string }
 }
 
 const CSS = `
-.exfig { color: #22c55e; }
+.exfig { color: #ff7a3d; }
 .exfig .legF, .exfig .legB, .exfig .shinF, .exfig .shinB, .exfig .torso,
 .exfig .armF, .exfig .armB, .exfig .legL, .exfig .legR, .exfig .armL, .exfig .armR,
 .exfig .torsoG, .exfig .legsG, .exfig .legP, .exfig .torsoP, .exfig .armPg,
@@ -313,3 +313,4 @@ const CSS = `
   .exfig * { animation: none !important; }
 }
 `
+
