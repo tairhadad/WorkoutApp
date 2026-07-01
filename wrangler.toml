@@ -1,0 +1,9 @@
+# הגדרת Cloudflare Worker לשרת אתר סטטי (assets בלבד, בלי קוד שרת)
+# חשוב: name חייב להתאים לשם ה-Worker שלך ב-Cloudflare (מופיע בראש עמוד ה-Worker).
+name = "workoutapp2026"
+compatibility_date = "2026-06-30"
+
+[assets]
+directory = "./dist"
+# ניתוב SPA — כל נתיב שאינו קובץ מוחזר ל-index.html (react-router)
+not_found_handling = "single-page-application"
